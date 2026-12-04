@@ -1,0 +1,10 @@
+{
+  "name": "magpie-middleware-inject-time",
+  "version": "0.1.0",
+  "description": "Magpie gateway middleware that injects the current wall-clock time into the current user turn, so a long-lived agent session always knows what day and time it is",
+  "license": "MIT",
+  "type": "module",
+  "magpie": {
+    "middleware": "./inject-time.middleware.js"
+  }
+}
