@@ -19,7 +19,6 @@
 // Re-runs on the same body are idempotent: an existing marker is replaced.
 
 var MARKER_START = "[current-time]";
-var RE_MARKER = /\n?\[current-time\][^\n]*/g;
 
 function tz() {
   return (typeof process !== "undefined" && process.env && process.env.MAGPIE_TIME_TZ) || "Asia/Shanghai";
@@ -67,11 +66,14 @@ function formatNow(now) {
 }
 
 function marker(now) {
-  return MARKER_START + " " + formatNow(now) + "。这条是网关自动注入的当前时间，不是用户写的。";
+  return MARKER_START + " " + formatNow(now);
 }
 
 function strip(text) {
-  return typeof text === "string" ? text.replace(RE_MARKER, "") : text;
+  // Only strip line-initial markers (our injection point). A "[current-time]"
+  // typed mid-line by the user must survive untouched — greedy [^\n]* would
+  // eat real user text after it.
+  return typeof text === "string" ? text.replace(/(^|\n)\[current-time\][^\n]*/g, "$1") : text;
 }
 
 function injectInto(msg, now) {

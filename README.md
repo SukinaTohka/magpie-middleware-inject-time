@@ -20,13 +20,14 @@ Before a request leaves the gateway (`onRequest`), it finds the **last `user`
 message** and appends one line:
 
 ```
-[current-time] 2026-12-04 周五 20:08 Asia/Shanghai。这条是网关自动注入的当前时间，不是用户写的。
+[current-time] 2026-12-04 周五 20:08 Asia/Shanghai
 ```
 
 - Written into the tail of the request only — the system prompt and the
   historical prefix are untouched, so prompt-cache bytes stay stable.
-- Works for string content and for content-parts arrays (appends a text part).
-- Idempotent: an existing marker is replaced, never duplicated.
+- Works for string content and content-parts arrays (appends a text part).
+- Idempotent: replaces a previous line-initial marker, never duplicates.
+- A `[current-time]` typed by the user mid-line survives untouched.
 - Requests without a user message are passed through unchanged.
 
 ## Configuration (environment of the magpie process)
@@ -36,6 +37,12 @@ message** and appends one line:
 | `MAGPIE_TIME_TZ` | `Asia/Shanghai` | IANA timezone used for the stamp |
 | `MAGPIE_TIME_LOCALE` | `zh-CN` | reserved for weekday names (zh is built in) |
 | `MAGPIE_TIME_OFF` | unset | any non-empty value disables the middleware |
+
+## Tests
+
+10 cases covering old-marker replacement, plain/parts content, tool-result
+tails, idempotency, user-typed markers, null content and newline handling —
+all passing (see commit history).
 
 ## License
 
